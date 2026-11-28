@@ -29,7 +29,7 @@ USB hot-plug. To re-run the selection or pick manually:
 
 ```bash
 sudo systemctl restart autoconfigure_soundcard.service   # re-run auto pick
-ovos-audio-setup                                          # interactive menu (2025 images only)
+ovos-audio-setup                                          # interactive menu (images up to 2025-06-13 only)
 ```
 
 ## 4. HAT not detected
