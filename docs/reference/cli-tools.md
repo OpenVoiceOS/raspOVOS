@@ -10,7 +10,7 @@ Commands the image ships in `/usr/local/bin` (run as the `ovos` user).
 | `ovos-reset-brain` | reset OVOS state/config to image defaults |
 | `ovos-support` | collect logs/config into a support bundle (see [caveats](../how-to/support-bundle.md)) |
 | `ovos-audio-diagnostics` | print sound server, sinks and default output |
-| `ovos-audio-setup` | interactive audio configuration menu |
+| `ovos-audio-setup` | interactive audio configuration menu. Only in images built before the build stopped running `scripts/update.sh` (the 2025 releases); current builds do not ship it |
 | `ls-skills` | list installed skills |
 | `ls-stt` / `ls-tts` / `ls-ww` / `ls-tx` | list installed STT / TTS / wake-word / translation plugins |
 | `ovos-logo` | print the logo (yes, really) |
