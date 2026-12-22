@@ -20,10 +20,7 @@ echo "Configuring for target language..."
 /home/$OVOS_USER/.venvs/ovos/bin/ovos-config autoconfigure --lang pt-PT --hybrid --male --platform rpi4
 
 echo "Downloading model2vec intent model ..."
-python -c "from huggingface_hub import hf_hub_download; repo_id='Jarbas/ovos-model2vec-intents-serafim-335m-portuguese-pt-sentence-encoder'; files=['model.safetensors', 'tokenizer.json', 'config.json']; [print(f'Downloaded {file} to {hf_hub_download(repo_id=repo_id, filename=file)}') for file in files]"
-# since script was run as root, we need to move downloaded files
-mkdir -p /home/ovos/.cache/huggingface/hub/
-mv /root/.cache/huggingface/hub/models--Jarbas--ovos-model2vec-intents-serafim-335m-portuguese-pt-sentence-encoder/ /home/ovos/.cache/huggingface/hub/models--Jarbas--ovos-model2vec-intents-serafim-335m-portuguese-pt-sentence-encoder/
+HF_HUB_CACHE=/home/$OVOS_USER/.cache/huggingface/hub python -c "from huggingface_hub import snapshot_download; repo_id = 'OpenVoiceOS/ovos-m2v-intents-multilingual'; snapshot_download(repo_id=repo_id, allow_patterns=['pt/*']); print(f'Downloaded {repo_id}/pt')"
 
 # TTS engine per tier: offline keeps the Piper voice; hybrid installs what
 # autoconfigure selects (phoonnx).

@@ -29,8 +29,9 @@ STT per language (offline variant):
 | en, es, ca, pt, de, it, nl, fr | ovos-stt-plugin-citrinet | per-language citrinet ONNX |
 | da, gl, eu | ovos-stt-plugin-fasterwhisper | per-language faster-whisper |
 
-Intent models (`ovos-model2vec-intents-*`) are selected per language where
-trained; the multilingual LaBSE model is the fallback.
+The intent model is `OpenVoiceOS/ovos-m2v-intents-en` for English and
+`OpenVoiceOS/ovos-m2v-intents-multilingual` for all other languages. A language
+that has its own folder in the multilingual model uses that smaller copy.
 
 !!! note
     The per-language matrix is being migrated to a benchmark-backed
