@@ -51,10 +51,7 @@ echo "Installing fasterwhisper"
 uv pip install --no-progress ovos-stt-plugin-fasterwhisper -c $CONSTRAINTS
 
 echo "Downloading multilingual model2vec intent model ..."
-python -c "from huggingface_hub import hf_hub_download; repo_id='Jarbas/ovos-model2vec-intents-LaBSE'; files=['model.safetensors', 'tokenizer.json', 'config.json']; [print(f'Downloaded {file} to {hf_hub_download(repo_id=repo_id, filename=file)}') for file in files]"
-# since script was run as root, we need to move downloaded files
-mkdir -p /home/ovos/.cache/huggingface/hub/
-mv /root/.cache/huggingface/hub/models--Jarbas--ovos-model2vec-intents-LaBSE/ /home/ovos/.cache/huggingface/hub/models--Jarbas--ovos-model2vec-intents-LaBSE/
+HF_HUB_CACHE=/home/$OVOS_USER/.cache/huggingface/hub python -c "from huggingface_hub import snapshot_download; repo_id = 'OpenVoiceOS/ovos-m2v-intents-multilingual'; snapshot_download(repo_id=repo_id, allow_patterns=['int8/*']); print(f'Downloaded {repo_id}/int8')"
 
 echo "Downloading whisper tiny model (for lang detection)..."
 python -c "from huggingface_hub import snapshot_download; repo_id = 'Systran/faster-whisper-tiny'; file_path = snapshot_download(repo_id=repo_id); print(f'Downloaded {repo_id}')"

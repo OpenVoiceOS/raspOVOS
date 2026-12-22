@@ -61,10 +61,10 @@ The online servers are hosted by volunteers on a best-effort basis. [Latency and
 
 The following plugins are used for all images:
 
-| image_type | stt-plugin               | tts-plugin             | m2v-intent-model             |
-|------------|--------------------------|------------------------|------------------------------|
-| offline    | ovos-stt-plugin-citrinet | ovos-tts-plugin-piper  | ovos-model2vec-intents-LaBSE |
-| hybrid     | ovos-stt-plugin-server   | ovos-tts-plugin-phoonnx| ovos-model2vec-intents-LaBSE |
+| image_type | stt-plugin               | tts-plugin             | m2v-intent-model                          |
+|------------|--------------------------|------------------------|-------------------------------------------|
+| offline    | ovos-stt-plugin-citrinet | ovos-tts-plugin-piper  | OpenVoiceOS/ovos-m2v-intents-multilingual |
+| hybrid     | ovos-stt-plugin-server   | ovos-tts-plugin-phoonnx| OpenVoiceOS/ovos-m2v-intents-multilingual |
 | online     | ovos-stt-plugin-server   | ovos-tts-plugin-server | N/A                          |
 
 ---
@@ -86,7 +86,7 @@ install `phoonnx` for TTS in every language; the engines below are the
 language specific additions that ship in the images that carry them.
 
 | lang | tts-plugin                             |
-|------|-----------------------------------------|
+|------|-------------------------------------------|
 | ca   | ovos-tts-plugin-matxa-multispeaker-cat |
 | gl   | ovos-tts-plugin-nos                    |
 | eu   | ovos-tts-plugin-ahotts                 |
@@ -107,17 +107,13 @@ language specific additions that ship in the images that carry them.
 | fr   | ovos-stt-plugin-citrinet      | neongeckocom/stt_fr_citrinet_512_gamma_0_25 |
 
 
-| lang | intent-model                                                       |
-|------|----------------------------------------------------------------------|
-| mul  | ovos-model2vec-intents-LaBSE                                       |
-| en   | ovos-model2vec-intents-potion-32M                                  |
-| ca   | ovos-model2vec-intents-roberta-large-ca-v2-massive                 |
-| gl   | ovos-model2vec-intents-bertinho-gl-base-cased                      |
-| eu   | ovos-model2vec-intents-BERnaT-base                                 |
-| pt   | ovos-model2vec-intents-serafim-335m-portuguese-pt-sentence-encoder |
-| es   | ovos-model2vec-intents-roberta-large-bne                           |
+| lang                           | intent-model                              | folder           |
+|--------------------------------|-------------------------------------------|------------------|
+| mul, fr, it                    | OpenVoiceOS/ovos-m2v-intents-multilingual | int8             |
+| en                             | OpenVoiceOS/ovos-m2v-intents-en           | int8             |
+| ca, da, de, es, eu, gl, nl, pt | OpenVoiceOS/ovos-m2v-intents-multilingual | the language code |
 
-Note: intent models are still in training for some languages and might not be shipped yet.
+Each folder of the multilingual model is a copy with the vocabulary cut to one language.
 
 ---
 
