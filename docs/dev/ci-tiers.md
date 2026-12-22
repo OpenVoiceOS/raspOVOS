@@ -32,7 +32,8 @@ audio, no network):
 
 ## Tier 3 — qemu boot smoke (`qemu_boot_test.sh`)
 
-Boots the image on the qemu `virt` machine with the image's own kernel,
+Boots the image on the qemu `raspi3b` machine with the image's own kernel
+and no initramfs, runs the Raspberry Pi OS firstboot init once, boots again,
 drives the serial console (expect): waits for login, asserts all `ovos-*`
 user units reach `active` within 120 s, and fails on any
 `journalctl -p err` line not matched by `journal-allowlist.txt`. Every
