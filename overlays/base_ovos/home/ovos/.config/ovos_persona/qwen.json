@@ -1,10 +1,10 @@
 {
   "name": "Qwen",
-  "solvers": [
-    "ovos-solver-openai-plugin",
+  "handlers": [
+    "ovos-chat-openai-plugin",
     "ovos-solver-failure-plugin"
   ],
-  "ovos-solver-openai-plugin": {
+  "ovos-chat-openai-plugin": {
     "api_url": "https://qwen.tigregotico.pt",
     "key": "sk-xxx",
     "model": "qwen2.5"

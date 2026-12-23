@@ -1,11 +1,11 @@
 {
   "name": "Salamandra",
-  "solvers": [
-    "ovos-solver-openai-persona-plugin"
+  "handlers": [
+    "ovos-chat-openai-plugin"
   ],
-  "ovos-solver-openai-persona-plugin": {
+  "ovos-chat-openai-plugin": {
     "api_url": "https://salamandra.tigregotico.pt",
     "key": "sk-xxxx",
-    "persona": "helpful, creative, clever, and very friendly."
+    "system_prompt": "You are a helpful, creative, clever and very friendly assistant."
   }
 }
