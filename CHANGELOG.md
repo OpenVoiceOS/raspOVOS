@@ -7,6 +7,11 @@ Notable changes to the raspOVOS images and build system. Format follows
 
 ## [Unreleased]
 
+### Fixed
+- The Tier 3 qemu boot test boots without the initramfs, which panics under
+  `raspi3b`, and runs the Raspberry Pi OS firstboot init before the normal
+  boot
+
 ### Added
 - `LICENSE` (Apache-2.0), `CHANGELOG.md`, `CONTRIBUTING.md`, roadmap-task
   issue template

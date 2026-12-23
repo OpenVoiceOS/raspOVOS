@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tier 3 — full boot smoke test in qemu-system-aarch64 (no hardware).
 #
-# Boots the image on the 'raspi3b' machine using the kernel/initrd shipped in
+# Boots the image on the 'raspi3b' machine using the kernel shipped in
 # the image's boot partition, watches the serial console, logs in, and
 # asserts the OVOS stack came up:
 #   - every enabled ovos-* user unit reaches 'active' (retry budget)
@@ -50,17 +50,11 @@ BOOT_DIR="$MNT/boot/firmware"
 [[ -d "$BOOT_DIR" ]] || BOOT_DIR="$MNT/boot"
 cp "$BOOT_DIR/kernel8.img" "$WORK/kernel8.img" || fail "kernel8.img not found in boot partition"
 cp "$BOOT_DIR/bcm2710-rpi-3-b.dtb" "$WORK/pi3.dtb" || fail "bcm2710-rpi-3-b.dtb not found in boot partition"
-# the boot partition carries one initramfs per kernel flavor
-# (initramfs7/initramfs8/initramfs_2712...); we boot kernel8.img so pick
-# initramfs8, falling back to the first match on older layouts
-INITRD=""
-for cand in "$BOOT_DIR/initramfs8" "$BOOT_DIR"/initramfs*; do
-    if [[ -f "$cand" ]]; then
-        cp "$cand" "$WORK/initrd"
-        INITRD="$WORK/initrd"
-        break
-    fi
-done
+# NO initramfs: the shipped one panics under raspi3b ("Attempted to kill
+# init!"); ext4, mmc and pl011 are all built into the Pi kernel so direct
+# boot works. root= names the device, not the PARTUUID from cmdline.txt:
+# firstboot gives the disk a new identifier.
+ROOT_ARG="root=/dev/mmcblk0p2"
 # keep a decompressed raw image copy for qemu (mount_image may have made one)
 if [[ "$(file -b --mime-type "$IMG")" == "application/x-xz" ]]; then
     RAW_IMG="$(dirname "$MNT")/image.img"
@@ -72,7 +66,7 @@ cleanup_image
 trap 'set +e; [[ -n "${QEMU_PID:-}" ]] && kill "$QEMU_PID" 2>/dev/null; rm -rf "$WORK"; set -e' EXIT
 
 # --- boot ---
-log "Booting image in qemu (timeout ${BOOT_TIMEOUT}s), serial -> $SERIAL_LOG"
+log "Booting image in qemu (raspi3b, timeout ${BOOT_TIMEOUT}s per stage), serial -> $SERIAL_LOG"
 # the Raspberry Pi kernel has no virtio drivers and its only PCI controller
 # driver is pcie-brcmstb, so neither 'virt' virtio-mmio nor 'virt' PCI
 # devices ever appear. Use the real Pi 3 machine model instead: SD card via
@@ -85,16 +79,32 @@ pow2=1
 while (( pow2 < disk_bytes )); do pow2=$((pow2 * 2)); done
 truncate -s "$pow2" "$WORK/disk.img"
 
-QEMU_ARGS=(
+QEMU_BASE=(
     -M raspi3b
     -kernel "$WORK/kernel8.img"
     -dtb "$WORK/pi3.dtb"
-    -append "console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootwait rw"
     -drive "file=$WORK/disk.img,format=raw,if=sd"
-    -netdev user,id=net0 -device usb-net,netdev=net0
-    -nographic -serial mon:stdio
+    -nographic -monitor none
 )
-[[ -n "$INITRD" ]] && QEMU_ARGS+=(-initrd "$INITRD")
+
+# --- stage 1: Raspberry Pi OS firstboot init (userconf, ssh switch,
+# filesystem resize). On hardware cmdline.txt arranges this; with -kernel
+# we pass init= ourselves. -no-reboot makes qemu exit when it finishes.
+log "Stage 1: firstboot init (once)"
+timeout "$BOOT_TIMEOUT" qemu-system-aarch64 "${QEMU_BASE[@]}" -no-reboot \
+    -serial "file:$ARTIFACTS/serial-firstboot.log" \
+    -append "earlycon=pl011,mmio32,0x3f201000 console=ttyAMA0,115200 $ROOT_ARG rootfstype=ext4 fsck.repair=yes rootwait init=/usr/lib/raspberrypi-sys-mods/firstboot" \
+    || fail "firstboot stage did not complete — see $ARTIFACTS/serial-firstboot.log"
+grep -aq "reboot: Restarting system" "$ARTIFACTS/serial-firstboot.log" \
+    || fail "firstboot stage never requested reboot — see $ARTIFACTS/serial-firstboot.log"
+
+# --- stage 2: normal boot ---
+QEMU_ARGS=(
+    "${QEMU_BASE[@]}"
+    -append "earlycon=pl011,mmio32,0x3f201000 console=ttyAMA0,115200 $ROOT_ARG rootfstype=ext4 rootwait"
+    -netdev user,id=net0 -device usb-net,netdev=net0
+    -serial mon:stdio
+)
 
 export SERIAL_LOG USER_NAME USER_PASS BOOT_TIMEOUT UNIT_BUDGET ARTIFACTS
 RC=0
