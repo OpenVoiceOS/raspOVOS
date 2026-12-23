@@ -35,6 +35,8 @@ Notable changes to the raspOVOS images and build system. Format follows
   shipping a broken package after a python bump
 
 ### Fixed
+- The Phi4, Qwen and Salamandra personas name `ovos-chat-openai-plugin`, the engine
+  that the current `ovos-openai-plugin` registers
 - `ovos-audio-diagnostics` executed the sound-server name as a command
   instead of comparing it, so its alsa/pulseaudio fallbacks never ran
 - `local_build.sh` / `local_build_all.sh` pointed at nonexistent build
